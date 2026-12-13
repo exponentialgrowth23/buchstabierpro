@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -661,13 +661,14 @@
   const MASTER_KEY = "buchstabierpro.v1.mastered";
   const PALACE_KEY = "buchstabierpro.v1.palace";
 
+  // [spoken form tuned for German TTS, displayed German letter name]
   const LETTERS = {
-    a: ["A", "A"], ä: ["Ä", "Ä"], b: ["Be", "Be"], c: ["Tse", "Tse"], d: ["De", "De"],
-    e: ["E", "E"], f: ["Ef", "Ef"], g: ["Ge", "Ge"], h: ["Ha", "Ha"], i: ["I", "I"],
-    j: ["Jot", "Jot"], k: ["Ka", "Ka"], l: ["El", "El"], m: ["Em", "Em"], n: ["En", "En"],
-    o: ["O", "O"], ö: ["Ö", "Ö"], p: ["Pe", "Pe"], q: ["Ku", "Ku"], r: ["Er", "Er"],
-    s: ["Es", "Es"], "ß": ["Eszett", "Eszett"], t: ["Te", "Te"], u: ["U", "U"], ü: ["Ü", "Ü"],
-    v: ["Fau", "Fau"], w: ["We", "We"], x: ["Iks", "Iks"], y: ["Ypsilon", "Ypsilon"], z: ["Zett", "Zett"]
+    a: ["Ah", "A"], ä: ["Äh", "Ä"], b: ["Beh", "Be"], c: ["Zeh", "Ce"], d: ["Deh", "De"],
+    e: ["Eh", "E"], f: ["Eff", "Ef"], g: ["Geh", "Ge"], h: ["Hah", "Ha"], i: ["Ih", "I"],
+    j: ["Jott", "Jot"], k: ["Kah", "Ka"], l: ["Ell", "El"], m: ["Emm", "Em"], n: ["Enn", "En"],
+    o: ["Oh", "O"], ö: ["Öh", "Ö"], p: ["Peh", "Pe"], q: ["Kuh", "Qu"], r: ["Err", "Er"],
+    s: ["Ess", "Es"], "ß": ["Eszett", "Eszett"], t: ["Teh", "Te"], u: ["Uh", "U"], ü: ["Üh", "Ü"],
+    v: ["Fau", "Vau"], w: ["Weh", "We"], x: ["Iks", "Ix"], y: ["Üpsilon", "Ypsilon"], z: ["Zett", "Zett"]
   };
 
   const EXTRA = {
@@ -688,7 +689,7 @@
   const CLASSIC = {
     a: "Anton", ä: "Ärger", b: "Berta", c: "Cäsar", d: "Dora", e: "Emil", f: "Friedrich",
     g: "Gustav", h: "Heinrich", i: "Ida", j: "Julius", k: "Kaufmann", l: "Ludwig",
-    m: "Martha", n: "Nordpol", o: "Otto", ö: "Ökonom", p: "Paula", q: "Quelle",
+    m: "Martha", n: "Nordpol", o: "Otto", ö: "Ökonom", p: "Pauline", q: "Quelle",
     r: "Richard", s: "Samuel", "ß": "Eszett", t: "Theodor", u: "Ulrich", ü: "Übermut",
     v: "Viktor", w: "Wilhelm", x: "Xanthippe", y: "Ypsilon", z: "Zacharias",
     ch: "Charlotte", sch: "Schule"
@@ -11133,7 +11134,7 @@
       const name = codeName(token, mode);
       if (!name) return token.letters;
       if (token.key === "ß") return token.letters + " " + name;
-      return token.letters + " as in " + name;
+      return token.letters + " wie " + name;
     }).join(", ");
   }
 
@@ -11200,8 +11201,10 @@
   function makeUtterance(text, speakRate) {
     const u = new SpeechSynthesisUtterance(text);
     const voice = chosenVoice();
-    u.lang = voice && voice.lang ? voice.lang : "de-DE";
-    if (voice) u.voice = voice;
+    // Always ask for German; only attach the chosen voice if it is German,
+    // so a non-German system voice never reads the letter names in English.
+    u.lang = voice && isGermanVoice(voice) ? voice.lang.replace("_", "-") : "de-DE";
+    if (voice && isGermanVoice(voice)) u.voice = voice;
     u.rate = clamp(speakRate, 0.5, 1.2);
     u.pitch = 1;
     u.volume = 1;
@@ -12182,6 +12185,12 @@
     state.voices = voices.slice();
     const deDE = voices.filter((v) => /^de[-_]DE/i.test(v.lang || ""));
     const de = voices.filter(isGermanVoice);
+    // Best German voice first: neural/online voices sound far more natural.
+    const score = (v) => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 4 : 0) +
+      (/google/i.test(v.name) ? 3 : 0) + (/microsoft|anna|petra|markus|helena|yannick|katja|conrad/i.test(v.name) ? 2 : 0) +
+      (v.localService === false ? 1 : 0);
+    deDE.sort((a, b) => score(b) - score(a));
+    de.sort((a, b) => (/^de[-_]DE/i.test(b.lang) ? 1 : 0) - (/^de[-_]DE/i.test(a.lang) ? 1 : 0) || score(b) - score(a));
     let list = deDE;
     state.voiceTier = "de-DE";
     if (!list.length) {
@@ -12497,7 +12506,7 @@
     $("slow-btn").addEventListener("click", function () { pronounce(0.65); });
     stopBtn.addEventListener("click", hardCancel);
     $("voice-test").addEventListener("click", function () {
-      speakOne("Dies ist eine deutsche Stimme. A, Be, Tse. Straße.", { interrupt: true, rate: rate() });
+      speakOne("Dies ist eine deutsche Stimme. Ah, Beh, Zeh, Deh. Straße: Ess, Teh, Err, Ah, Eszett, Eh.", { interrupt: true, rate: rate() });
     });
     $("read-phonetic").addEventListener("click", readPhonetic);
     $("copy-phonetic").addEventListener("click", copyPhonetic);
@@ -12609,5 +12618,6 @@
   init();
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f0f03d0605bf45f1a3b17cf7d5e6861f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
