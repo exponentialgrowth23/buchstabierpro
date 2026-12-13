@@ -4,7 +4,9 @@ BuchstabierPro is a German spelling and pronunciation trainer that runs in the b
 
 There is no login and no server. Open the page, type or take the quiz, and everything stays in your browser.
 
-**Open the live site:** the public GitHub Pages link is added after this repository is published.
+**Open the live site:** [https://exponentialgrowth23.github.io/buchstabierpro/](https://exponentialgrowth23.github.io/buchstabierpro/)
+
+Anyone with that link can use the trainer. No login is required. Your quiz score and memory palace stay on *their* computer, not on yours.
 
 ## What you can do
 
@@ -40,7 +42,7 @@ Keyboard: **Enter** says the word, **Ctrl/⌘ + Enter** spells it, **Esc** clear
 This project is a single file. Clone the repository and open `index.html`:
 
 ```bash
-git clone https://github.com/<your-username>/buchstabierpro.git
+git clone https://github.com/exponentialgrowth23/buchstabierpro.git
 ```
 
 No build step and no `npm install`.
